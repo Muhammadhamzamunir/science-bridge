@@ -1,0 +1,143 @@
+version: "3.8"
+
+services:
+  # AskBridge AI Service
+  askbridge-api:
+    build:
+      context: .
+      dockerfile: apps/askBridge/Dockerfile
+    image: sciencebridge/askbridge:latest
+    ports:
+      - "8001:8001"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      MONGODB_URI: ${MONGODB_URI}
+      MONGO_DB: ${MONGO_DB:-sciencebridge}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      PORT: 8001
+      WORKERS: 1
+      PYTHONPATH: /app
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+
+  # ChromaDB Vector Database
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadb_data:/chroma/chroma
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: ${CHROMA_ANONYMIZED_TELEMETRY:-FALSE}
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+
+  # DiligenceBridge API (Original - unchanged)
+  diligencebridge-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sciencebridge/diligencebridge:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DILIGENCE_OPENAI_API_KEY: ${DILIGENCE_OPENAI_API_KEY}
+      MONGODB_URI: ${MONGODB_URI}
+      MONGO_DB: ${MONGO_DB:-sciencebridge}
+      DILIGENCE_API_KEY: ${DILIGENCE_API_KEY}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SERVICE_ROLE: api
+      PORT: 8000
+      WORKERS: 1
+      ENABLE_CORS: "false"
+    depends_on:
+      - redis
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.diligence.rule=Host(`api.sciencebridge.dev`)
+      - traefik.http.routers.diligence.entrypoints=websecure
+      - traefik.http.routers.diligence.tls.certresolver=letsencrypt
+      - traefik.http.services.diligence.loadbalancer.server.port=8000
+    networks:
+      - public
+      - internal
+
+  # DiligenceBridge Worker (Original - unchanged)
+  diligencebridge-worker:
+    image: sciencebridge/diligencebridge:latest
+    environment:
+      DILIGENCE_OPENAI_API_KEY: ${DILIGENCE_OPENAI_API_KEY}
+      MONGODB_URI: ${MONGODB_URI}
+      MONGO_DB: ${MONGO_DB:-sciencebridge}
+      DILIGENCE_API_KEY: ${DILIGENCE_API_KEY}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      SERVICE_ROLE: worker
+      CELERY_LOG_LEVEL: info
+      CELERY_CONCURRENCY: 1
+    depends_on:
+      - redis
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    networks:
+      - internal
+
+  # Redis (Original - unchanged)
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    expose:
+      - "6379"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    networks:
+      - internal
+
+volumes:
+  chromadb_data:
+    driver: local
+
+networks:
+  public:
+    external: true
+    name: traefik
+  internal:
+    driver: bridge

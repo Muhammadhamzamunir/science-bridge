@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# ChromaDB data
+chromadb_data/
+.chroma/
+embeddings/
+
+# Cached data
+.cache/
+cache/
+*.cache
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+.venv/

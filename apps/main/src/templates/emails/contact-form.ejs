@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>ScienceBridge Contact Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Preheader (hidden preview text in inboxes) -->
+  <meta name="x-preheader" content="New contact form submission from ScienceBridge website." />
+  <style>
+    /* Email-safe base styles */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrapper {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+      font-family: Arial, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333333;
+      line-height: 1.6;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: .5px;
+    }
+
+    .title {
+      margin: 8px 0 0 0;
+      font-size: 22px;
+      color: #0F172A;
+    }
+
+    .contact-info {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .field {
+      margin: 12px 0;
+      padding: 8px 0;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .field:last-child {
+      border-bottom: none;
+    }
+
+    .field-label {
+      font-weight: 600;
+      color: #0F172A;
+      font-size: 14px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field-value {
+      color: #333;
+      font-size: 15px;
+      word-wrap: break-word;
+    }
+
+    .message-content {
+      background: #ffffff;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      padding: 16px;
+      margin-top: 8px;
+      white-space: pre-wrap;
+      font-family: inherit;
+    }
+
+    .footer {
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    .muted {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .logo img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="header">
+        <div class="brand"><img src="https://api.sciencebridgeglobal.com/uploads/sb-email-logo.svg" /></div>
+        <h1 class="title">New Contact Form Submission</h1>
+      </div>
+
+      <p>You have received a new contact form submission from the ScienceBridge website.</p>
+
+      <div class="contact-info">
+        <div class="field">
+          <div class="field-label">Name</div>
+          <div class="field-value"><%= name %></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Email</div>
+          <div class="field-value"><%= email %></div>
+        </div>
+
+        <% if (title) { %>
+        <div class="field">
+          <div class="field-label">Title</div>
+          <div class="field-value"><%= title %></div>
+        </div>
+        <% } %>
+
+        <% if (phone) { %>
+        <div class="field">
+          <div class="field-label">Phone</div>
+          <div class="field-value"><%= phone %></div>
+        </div>
+        <% } %>
+
+        <% if (company) { %>
+        <div class="field">
+          <div class="field-label">Company</div>
+          <div class="field-value"><%= company %></div>
+        </div>
+        <% } %>
+
+        <% if (subject) { %>
+        <div class="field">
+          <div class="field-label">Subject</div>
+          <div class="field-value"><%= subject %></div>
+        </div>
+        <% } %>
+
+        <div class="field">
+          <div class="field-label">Message</div>
+          <div class="message-content"><%= message %></div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>© <%= new Date().getFullYear() %> ScienceBridge. All rights reserved.</p>
+        <p class="muted">This is an automated message from the ScienceBridge contact form.</p>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

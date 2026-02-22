@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Context Management Chat Test - ScienceBridge</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        height: 100vh;
+        display: flex;
+      }
+
+      .sidebar {
+        width: 300px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .sidebar-header {
+        padding: 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        background: rgba(102, 126, 234, 0.1);
+      }
+
+      .sidebar-header h2 {
+        color: #333;
+        font-size: 1.2em;
+        margin-bottom: 10px;
+      }
+
+      .user-info {
+        background: rgba(102, 126, 234, 0.1);
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 0.9em;
+        color: #555;
+        margin-bottom: 15px;
+      }
+
+      .role-selection {
+        background: rgba(255, 255, 255, 0.8);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .role-selection h3 {
+        color: #333;
+        font-size: 1em;
+        margin-bottom: 10px;
+      }
+
+      .role-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .role-button {
+        padding: 8px 12px;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.8em;
+        text-align: center;
+        transition: all 0.3s ease;
+        color: #555;
+      }
+
+      .role-button:hover {
+        background: rgba(102, 126, 234, 0.2);
+        transform: translateY(-1px);
+      }
+
+      .role-button.active {
+        background: rgba(102, 126, 234, 0.3);
+        border-color: #667eea;
+        color: #333;
+        font-weight: 600;
+      }
+
+      .current-role {
+        background: rgba(76, 175, 80, 0.1);
+        color: #2e7d32;
+        padding: 8px;
+        border-radius: 6px;
+        font-size: 0.9em;
+        margin-top: 10px;
+        text-align: center;
+        font-weight: 500;
+      }
+
+      .conversations {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+      }
+
+      .conversation-item {
+        padding: 15px;
+        margin: 5px 0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      .conversation-item:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transform: translateX(5px);
+      }
+
+      .conversation-item.active {
+        background: rgba(102, 126, 234, 0.2);
+        border-color: #667eea;
+        transform: translateX(5px);
+      }
+
+      .conversation-title {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+        font-size: 0.9em;
+      }
+
+      .conversation-preview {
+        color: #666;
+        font-size: 0.8em;
+        line-height: 1.3;
+      }
+
+      .conversation-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75em;
+        color: #888;
+        margin-top: 5px;
+      }
+
+      .new-conversation {
+        padding: 15px;
+        margin: 10px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .new-conversation:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .chat-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+      }
+
+      .chat-header {
+        padding: 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .chat-title {
+        font-size: 1.3em;
+        color: #333;
+        font-weight: 600;
+      }
+
+      .context-status {
+        display: flex;
+        gap: 15px;
+        font-size: 0.9em;
+      }
+
+      .status-item {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 500;
+      }
+
+      .status-connected {
+        background: rgba(76, 175, 80, 0.2);
+        color: #2e7d32;
+      }
+
+      .status-context {
+        background: rgba(33, 150, 243, 0.2);
+        color: #1565c0;
+      }
+
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .message {
+        max-width: 80%;
+        padding: 15px 20px;
+        border-radius: 18px;
+        line-height: 1.4;
+        position: relative;
+        animation: fadeInUp 0.3s ease;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message-user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        margin-left: auto;
+      }
+
+      .message-assistant {
+        align-self: flex-start;
+        background: rgba(245, 245, 245, 0.9);
+        color: #333;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .message-meta {
+        font-size: 0.75em;
+        opacity: 0.7;
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .message-source {
+        padding: 2px 8px;
+        border-radius: 10px;
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        font-weight: 500;
+      }
+
+      /* Enhanced formatting for patent responses */
+      .message-content {
+        line-height: 1.6;
+      }
+
+      .message-content strong {
+        color: #333;
+        font-weight: 600;
+      }
+
+      .message-content em {
+        font-style: italic;
+        color: #555;
+      }
+
+      .patent-item {
+        margin: 15px 0;
+        padding: 12px;
+        background: rgba(102, 126, 234, 0.05);
+        border-left: 4px solid #667eea;
+        border-radius: 6px;
+      }
+
+      .metadata-label {
+        font-weight: 600;
+        color: #667eea;
+        margin-right: 5px;
+      }
+
+      .patent-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        border-bottom: 2px solid transparent;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+      }
+
+      .patent-link:hover {
+        color: #5a67d8;
+        border-bottom-color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+        padding: 2px 4px;
+        border-radius: 4px;
+      }
+
+      .patent-link::after {
+        content: " 🔗";
+        font-size: 0.8em;
+        opacity: 0.7;
+      }
+
+      .message-assistant .message-content {
+        white-space: pre-wrap;
+      }
+
+      .input-container {
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .input-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .message-input {
+        flex: 1;
+        padding: 15px 20px;
+        border: 2px solid rgba(102, 126, 234, 0.3);
+        border-radius: 25px;
+        font-size: 1em;
+        outline: none;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+      }
+
+      .message-input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .send-button {
+        padding: 15px 25px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        min-width: 80px;
+      }
+
+      .send-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .send-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .test-scenarios {
+        padding: 10px 20px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        background: rgba(102, 126, 234, 0.05);
+      }
+
+      .test-title {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #333;
+        font-size: 0.9em;
+      }
+
+      .test-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .test-button {
+        padding: 8px 15px;
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.8em;
+        transition: all 0.3s ease;
+        color: #667eea;
+      }
+
+      .test-button:hover {
+        background: rgba(102, 126, 234, 0.2);
+        transform: translateY(-1px);
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+        color: #666;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(102, 126, 234, 0.3);
+        border-radius: 50%;
+        border-top-color: #667eea;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error {
+        background: rgba(244, 67, 54, 0.1);
+        color: #d32f2f;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 10px 20px;
+        border-left: 4px solid #f44336;
+      }
+
+      .welcome-message {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+
+      .welcome-message h3 {
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      /* Responsive design */
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: auto;
+          max-height: 200px;
+        }
+
+        .conversations {
+          display: flex;
+          gap: 10px;
+          padding: 10px;
+        }
+
+        .conversation-item {
+          min-width: 200px;
+          flex-shrink: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h2>Role-Based Chat Test</h2>
+        <div class="user-info">
+          <strong>User ID:</strong> <span id="userId">test_user_001</span><br />
+          <strong>Current User:</strong> <span id="currentUserName">Select a role</span><br />
+          <strong>Status:</strong>
+          <span id="connectionStatus">Connecting...</span>
+        </div>
+        
+        <div class="role-selection">
+          <h3>🎭 Select Your Role</h3>
+          <div class="role-buttons">
+            <div class="role-button" onclick="selectRole('researcher')" data-role="researcher">🔬 Researcher</div>
+            <div class="role-button" onclick="selectRole('investor')" data-role="investor">💰 Investor</div>
+            <div class="role-button" onclick="selectRole('entrepreneur')" data-role="entrepreneur">🚀 Entrepreneur</div>
+            <div class="role-button" onclick="selectRole('attorney')" data-role="attorney">⚖️ Attorney</div>
+            <div class="role-button" onclick="selectRole('pharma_biotech_rnd_team')" data-role="pharma_biotech_rnd_team">🧪 Pharma R&D</div>
+            <div class="role-button" onclick="selectRole('pharma_biotech_bd_team')" data-role="pharma_biotech_bd_team">🤝 Pharma BD</div>
+            <div class="role-button" onclick="selectRole('university')" data-role="university">🎓 University</div>
+            <div class="role-button" onclick="selectRole('admin')" data-role="admin">👨‍💼 Admin</div>
+          </div>
+          <div class="current-role" id="currentRole">No role selected</div>
+        </div>
+      </div>
+
+      <button class="new-conversation" onclick="startNewConversation()">
+        ➕ New Conversation
+      </button>
+
+      <div class="conversations" id="conversationsList">
+        <div class="welcome-message">
+          <h3>Welcome to Context Testing</h3>
+          <p>Start a conversation to test context management</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-header">
+        <div>
+          <div class="chat-title" id="chatTitle">
+            Select or start a conversation
+          </div>
+        </div>
+        <div class="context-status">
+          <div class="status-item status-connected" id="dbStatus">
+            Real ChromaDB
+          </div>
+          <div class="status-item status-context" id="contextStatus">
+            Context: Ready
+          </div>
+          <div class="status-item" id="patentStatus" style="background: rgba(255, 152, 0, 0.2); color: #f57c00;">
+            Patents: 0
+          </div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="welcome-message">
+          <h3>🎭 Role-Based Chat Testing</h3>
+          <p>
+            Select a role above and test how the AI adapts its responses to your perspective!
+          </p>
+        </div>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <span>Processing your message...</span>
+      </div>
+
+      <div class="test-scenarios">
+        <div class="test-title">🧪 Role-Based Test Scenarios:</div>
+        <div class="test-buttons">
+          <span
+            class="test-button"
+            onclick="sendTestMessage('Show me top 5 patents about cancer treatment')"
+          >
+            1️⃣ Cancer patents
+          </span>
+          <span
+            class="test-button"
+            onclick="sendTestMessage('Give me details of the second one')"
+          >
+            2️⃣ Details of second one
+          </span>
+          <span
+            class="test-button"
+            onclick="sendTestMessage('What are the market opportunities here?')"
+          >
+            3️⃣ Market opportunities
+          </span>
+          <span
+            class="test-button"
+            onclick="sendTestMessage('Tell me about AI drug discovery patents')"
+          >
+            🤖 AI drug discovery
+          </span>
+          <span
+            class="test-button"
+            onclick="sendTestMessage('What are the legal implications?')"
+          >
+            ⚖️ Legal implications
+          </span>
+          <span
+            class="test-button"
+            onclick="sendTestMessage('How can I commercialize this?')"
+          >
+            🚀 Commercialization
+          </span>
+          <span
+            class="test-button"
+            onclick="sendTestMessage('patent')"
+          >
+            🔗 Test Patent Links
+          </span>
+        </div>
+      </div>
+
+      <div class="input-container">
+        <div class="input-row">
+          <input
+            type="text"
+            id="messageInput"
+            class="message-input"
+            placeholder="Type your message here... (e.g., 'Show me 5 patents', then 'Details of the second one')"
+            onkeypress="handleKeyPress(event)"
+          />
+          <button id="sendButton" class="send-button" onclick="sendMessage()">
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      class ChatInterface {
+        constructor() {
+          this.conversations = new Map();
+          this.currentConversationId = null;
+          this.user_id = "demo_user_123";
+          this.messageCounter = 1;
+          this.base_url = "http://localhost:8001";
+          this.currentRole = null;
+          this.userContext = null;
+
+          this.initializeInterface();
+          this.loadExistingConversations();
+        }
+
+        async initializeInterface() {
+          document.getElementById("userId").textContent = this.user_id;
+          document.getElementById("connectionStatus").textContent =
+            "Connecting...";
+
+          try {
+            // Test API connection
+            const response = await fetch(`${this.base_url}/health`);
+            if (response.ok) {
+              document.getElementById("connectionStatus").textContent =
+                "Connected";
+              document.getElementById("connectionStatus").style.color =
+                "#4caf50";
+            }
+          } catch (error) {
+            document.getElementById("connectionStatus").textContent = "Offline";
+            document.getElementById("connectionStatus").style.color = "#f44336";
+          }
+
+          // Focus on input
+          document.getElementById("messageInput").focus();
+        }
+
+        selectRole(role) {
+          this.currentRole = role;
+          this.userContext = {
+            name: this.getRoleName(role),
+            role: role,
+            location: this.getRoleLocation(role),
+            preferences: this.getRolePreferences(role)
+          };
+
+          // Update UI
+          document.querySelectorAll('.role-button').forEach(btn => {
+            btn.classList.remove('active');
+          });
+          document.querySelector(`[data-role="${role}"]`).classList.add('active');
+          
+          const roleNames = {
+            'researcher': '🔬 Researcher',
+            'investor': '💰 Investor', 
+            'entrepreneur': '🚀 Entrepreneur',
+            'attorney': '⚖️ Attorney',
+            'pharma_biotech_rnd_team': '🧪 Pharma R&D',
+            'pharma_biotech_bd_team': '🤝 Pharma BD',
+            'university': '🎓 University',
+            'admin': '👨‍💼 Admin'
+          };
+          
+          const userName = this.getRoleName(role);
+          document.getElementById('currentRole').textContent = `Current: ${roleNames[role]} (${userName})`;
+          document.getElementById('currentUserName').textContent = userName;
+          
+          // Start new conversation when role changes
+          this.startNewConversation();
+        }
+
+        getRoleName(role) {
+          const names = {
+            'researcher': 'Dr. Sarah Chen',
+            'investor': 'John Mitchell',
+            'entrepreneur': 'Alex Rodriguez',
+            'attorney': 'Jennifer Walsh',
+            'pharma_biotech_rnd_team': 'Dr. Michael Thompson',
+            'pharma_biotech_bd_team': 'Lisa Park',
+            'university': 'Prof. David Kim',
+            'admin': 'Robert Johnson'
+          };
+          return names[role] || 'Demo User';
+        }
+
+        getRoleLocation(role) {
+          const locations = {
+            'researcher': 'Boston, MA',
+            'investor': 'New York, NY',
+            'entrepreneur': 'San Francisco, CA',
+            'attorney': 'Chicago, IL',
+            'pharma_biotech_rnd_team': 'Cambridge, MA',
+            'pharma_biotech_bd_team': 'San Diego, CA',
+            'university': 'Stanford, CA',
+            'admin': 'Austin, TX'
+          };
+          return locations[role] || 'San Francisco, CA';
+        }
+
+        getRolePreferences(role) {
+          const preferences = {
+            'researcher': ['cancer research', 'immunotherapy', 'clinical trials', 'publication opportunities'],
+            'investor': ['market analysis', 'ROI potential', 'competitive landscape', 'investment opportunities'],
+            'entrepreneur': ['startup opportunities', 'market gaps', 'commercialization', 'business development'],
+            'attorney': ['IP protection', 'patent landscape', 'legal compliance', 'regulatory issues'],
+            'pharma_biotech_rnd_team': ['drug development', 'clinical applications', 'R&D collaboration', 'regulatory pathways'],
+            'pharma_biotech_bd_team': ['partnerships', 'licensing', 'market expansion', 'business development'],
+            'university': ['research collaboration', 'academic partnerships', 'knowledge transfer', 'student opportunities'],
+            'admin': ['platform analytics', 'user engagement', 'system capabilities', 'comprehensive insights']
+          };
+          return preferences[role] || [];
+        }
+
+        async loadExistingConversations() {
+          try {
+            document.getElementById("connectionStatus").textContent =
+              "Loading conversations...";
+
+            const response = await fetch(
+              `${this.base_url}/conversations/${this.user_id}?limit=20`
+            );
+            if (response.ok) {
+              const data = await response.json();
+
+              if (data.success && data.data && data.data.length > 0) {
+                // Clear the conversations map
+                this.conversations.clear();
+
+                // Load real conversations from MongoDB
+                for (const conv of data.data) {
+                  const conversation = {
+                    id: conv.id || conv._id,
+                    title: conv.title,
+                    messages: [], // Will be loaded when conversation is selected
+                    createdAt: new Date(conv.created_at || conv.createdAt),
+                    isFromDatabase: true,
+                  };
+                  this.conversations.set(conversation.id, conversation);
+                }
+
+                this.updateConversationsList();
+                console.log(
+                  `📚 Loaded ${data.data.length} existing conversations from MongoDB`
+                );
+
+                // Auto-select the most recent conversation
+                if (data.data.length > 0) {
+                  const mostRecent = data.data[0];
+                  await this.switchToConversation(
+                    mostRecent.id || mostRecent._id
+                  );
+                }
+              }
+
+              document.getElementById("connectionStatus").textContent =
+                "Connected";
+              document.getElementById("connectionStatus").style.color =
+                "#4caf50";
+            }
+          } catch (error) {
+            console.error("Failed to load conversations:", error);
+            this.showError(
+              "Failed to load existing conversations from database"
+            );
+            document.getElementById("connectionStatus").textContent =
+              "DB Error";
+            document.getElementById("connectionStatus").style.color = "#ff9800";
+          }
+        }
+
+        startNewConversation() {
+          const conversationId = null; // Let the API create the conversation
+          const conversation = {
+            id: conversationId,
+            title: "New Conversation",
+            messages: [],
+            createdAt: new Date(),
+            isFromDatabase: false,
+          };
+
+          // Don't add to conversations map yet - wait for first message to create it
+          this.currentConversationId = null;
+          document.getElementById("chatTitle").textContent = "New Conversation";
+          this.renderMessages();
+          this.updateConversationsList();
+
+          document.getElementById("messageInput").focus();
+        }
+
+        async switchToConversation(conversationId) {
+          this.currentConversationId = conversationId;
+          const conversation = this.conversations.get(conversationId);
+
+          document.getElementById("chatTitle").textContent = conversation.title;
+
+          // Load messages from database if this is a real conversation (not temp)
+          if (
+            conversation.isFromDatabase &&
+            conversation.messages.length === 0 &&
+            conversationId !== "temp"
+          ) {
+            await this.loadConversationMessages(conversationId);
+          }
+
+          this.renderMessages();
+          this.updateConversationsList();
+        }
+
+        async loadConversationMessages(conversationId) {
+          // Skip if this is a temporary conversation
+          if (conversationId === "temp" || !conversationId) {
+            return;
+          }
+          
+          try {
+            const response = await fetch(
+              `${this.base_url}/conversations/${conversationId}/messages/${this.user_id}?limit=50`
+            );
+            if (response.ok) {
+              const data = await response.json();
+
+              if (data.success && data.data) {
+                const conversation = this.conversations.get(conversationId);
+                conversation.messages = [];
+
+                // Convert database messages to our format
+                for (const msg of data.data) {
+                  const message = {
+                    id: msg.id || msg._id,
+                    role: msg.role,
+                    content: msg.content,
+                    timestamp: new Date(msg.created_at || msg.createdAt),
+                    source: msg.metadata?.source || "Unknown",
+                    contextUsed: msg.metadata?.context_used || false,
+                  };
+                  conversation.messages.push(message);
+                }
+
+                console.log(
+                  `\ud83d\udcac Loaded ${conversation.messages.length} messages for conversation ${conversationId}`
+                );
+              }
+            }
+          } catch (error) {
+            console.error("Failed to load messages:", error);
+            this.showError(
+              `Failed to load messages for conversation: ${error.message}`
+            );
+          }
+        }
+
+        updateConversationsList() {
+          const container = document.getElementById("conversationsList");
+
+          if (this.conversations.size === 0) {
+            container.innerHTML = `
+                        <div class="welcome-message">
+                            <h3>Welcome to Context Testing</h3>
+                            <p>Start a conversation to test context management</p>
+                        </div>
+                    `;
+            return;
+          }
+
+          let html = "";
+          for (const [id, conv] of this.conversations) {
+            const isActive = id === this.currentConversationId;
+            const lastMessage =
+              conv.messages.length > 0
+                ? conv.messages[conv.messages.length - 1].content.substring(
+                    0,
+                    60
+                  ) + "..."
+                : conv.isFromDatabase
+                ? "Click to load messages..."
+                : "No messages yet";
+
+            const dbIndicator = conv.isFromDatabase ? " 💾" : "";
+
+            html += `
+                        <div class="conversation-item ${
+                          isActive ? "active" : ""
+                        }" onclick="chat.switchToConversation('${id}')">
+                            <div class="conversation-title">${
+                              conv.title
+                            }${dbIndicator}</div>
+                            <div class="conversation-preview">${lastMessage}</div>
+                            <div class="conversation-meta">
+                                <span>${conv.messages.length} messages</span>
+                                <span>${conv.createdAt.toLocaleTimeString()}</span>
+                            </div>
+                        </div>
+                    `;
+          }
+
+          container.innerHTML = html;
+        }
+
+        renderMessages() {
+          const container = document.getElementById("messages");
+
+          if (!this.currentConversationId) {
+            container.innerHTML = `
+                        <div class="welcome-message">
+                            <h3>🎭 Role-Based Chat Testing</h3>
+                            <p>Select a role above and test how the AI adapts its responses to your perspective!</p>
+                        </div>
+                    `;
+            return;
+          }
+
+          const conversation = this.conversations.get(
+            this.currentConversationId
+          );
+
+          if (conversation.messages.length === 0) {
+            container.innerHTML = `
+                        <div class="welcome-message">
+                            <h3>Ready to test role-based responses</h3>
+                            <p>Try asking about patents and see how the AI adapts to your selected role!</p>
+                        </div>
+                    `;
+            return;
+          }
+
+          let html = "";
+          conversation.messages.forEach((message) => {
+            const time = message.timestamp.toLocaleTimeString();
+            const contextIndicator = message.contextUsed
+              ? "🧠 Context Used"
+              : "💭 No Context";
+            const patentCount = message.patentIds ? message.patentIds.length : 0;
+
+            // Convert markdown-like formatting to HTML for better readability
+            const formattedContent = message.content
+              .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // Bold
+              .replace(/\*(.*?)\*/g, '<em>$1</em>')              // Italic
+              .replace(/- (.*?)(\n|$)/g, '• $1$2')               // Bullet points
+              .replace(/\n/g, '<br>')                            // Line breaks
+              .replace(/(\d+\.\s+\*\*.*?\*\*)/g, '<div class="patent-item">$1</div>')  // Patent items
+              .replace(/(IP ID:|University:|Sector:|Therapeutic Area:|Post Date:|URL:)/g, '<span class="metadata-label">$1</span>') // Metadata labels
+              .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="#" class="patent-link" data-patent-id="$2" onclick="handlePatentClick(event)">$1</a>'); // Patent links
+
+            html += `
+                        <div class="message message-${message.role}">
+                            <div class="message-content">${formattedContent}</div>
+                            <div class="message-meta">
+                                <span>${time}</span>
+                                <div>
+                                    ${
+                                      message.source
+                                        ? `<span class="message-source">${message.source}</span>`
+                                        : ""
+                                    }
+                                    ${
+                                      message.role === "assistant"
+                                        ? `<span class="message-source">${contextIndicator}</span>`
+                                        : ""
+                                    }
+                                    ${
+                                      patentCount > 0
+                                        ? `<span class="message-source" style="background: rgba(255, 152, 0, 0.2); color: #f57c00;">📋 ${patentCount} Patent${patentCount > 1 ? 's' : ''}</span>`
+                                        : ""
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    `;
+          });
+
+          container.innerHTML = html;
+          container.scrollTop = container.scrollHeight;
+        }
+
+        async sendMessage(text = null) {
+          const input = document.getElementById("messageInput");
+          const message = text || input.value.trim();
+
+          if (!message) return;
+          if (!this.currentConversationId) {
+            this.startNewConversation();
+          }
+
+          // Clear input
+          input.value = "";
+
+          // Add user message
+          this.addMessage("user", message);
+
+          // Show loading
+          this.setLoading(true);
+
+          try {
+            // Call RAG agent API
+            const response = await this.callRAGAgent(message);
+
+            // Handle new conversation creation or switch from temp to real
+            if (
+              response.conversation_id &&
+              (this.currentConversationId === "temp" ||
+                this.currentConversationId === null)
+            ) {
+              // Get messages from temp conversation if it exists
+              const tempMessages =
+                this.currentConversationId === "temp"
+                  ? this.conversations.get("temp").messages
+                  : [];
+
+              // Remove temp conversation
+              if (this.conversations.has("temp")) {
+                this.conversations.delete("temp");
+              }
+
+              this.currentConversationId = response.conversation_id;
+
+              // Create real conversation object in our map
+              const conversation = {
+                id: response.conversation_id,
+                title:
+                  message.length > 40
+                    ? message.substring(0, 37) + "..."
+                    : message,
+                messages: tempMessages, // Preserve any temp messages
+                createdAt: new Date(),
+                isFromDatabase: true, // It's now saved in database
+              };
+
+              this.conversations.set(response.conversation_id, conversation);
+              document.getElementById("chatTitle").textContent =
+                conversation.title;
+            }
+
+            // Add assistant response
+            this.addMessage("assistant", response.response, {
+              source: response.source,
+              contextUsed: response.context_used,
+              conversationId: response.conversation_id,
+              patentIds: response.patent_ids || [],
+            });
+
+            this.updateConversationsList();
+            this.updatePatentStatus();
+          } catch (error) {
+            console.error("Error:", error);
+            this.showError(`Error: ${error.message}`);
+          } finally {
+            this.setLoading(false);
+            input.focus();
+          }
+        }
+
+        addMessage(role, content, metadata = {}) {
+          // Handle case where conversation doesn't exist yet (new conversation)
+          if (
+            !this.currentConversationId ||
+            !this.conversations.has(this.currentConversationId)
+          ) {
+            // Create a temporary conversation for the user message
+            if (role === "user") {
+              const tempConversation = {
+                id: "temp",
+                title: "New Conversation",
+                messages: [],
+                createdAt: new Date(),
+                isFromDatabase: false,
+              };
+              this.conversations.set("temp", tempConversation);
+              this.currentConversationId = "temp";
+            } else {
+              // For assistant messages, there should already be a conversation
+              return;
+            }
+          }
+
+          const conversation = this.conversations.get(
+            this.currentConversationId
+          );
+          const message = {
+            id: `msg_${this.messageCounter++}`,
+            role,
+            content,
+            timestamp: new Date(),
+            ...metadata,
+          };
+
+          conversation.messages.push(message);
+          this.renderMessages();
+        }
+
+        async callRAGAgent(message) {
+          // Call the actual RAG agent API
+          const formData = new FormData();
+          formData.append("query", message);
+          formData.append("user_id", this.user_id);
+          // Only send conversation_id if it's a real conversation (not temp)
+          if (this.currentConversationId && this.currentConversationId !== "temp") {
+            formData.append("conversation_id", this.currentConversationId);
+          }
+          // Add user context if available
+          if (this.userContext) {
+            formData.append("user_context", JSON.stringify(this.userContext));
+          }
+
+          const response = await fetch("http://localhost:8001/chat", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(
+              `❌ Chat endpoint error: ${response.status}: ${errorText}`
+            );
+          }
+
+          // Handle streaming response
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let fullResponse = "";
+          let source = "RAG";
+          let contextUsed = false;
+          let newConversationId = null;
+          let patentIds = [];
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value);
+            const lines = chunk.split("\n");
+
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+
+                  if (data.type === "content") {
+                    fullResponse += data.chunk;
+                  } else if (data.type === "source") {
+                    source = data.source;
+                    contextUsed = data.context || false;
+                    patentIds = data.patent_ids || [];
+                  } else if (data.type === "complete") {
+                    if (data.conversation_id) {
+                        newConversationId = data.conversation_id;
+                    }
+                  } else if (data.type === "error") {
+                    throw new Error(data.message || data.error);
+                  }
+                } catch (e) {
+                  // Ignore parsing errors for non-JSON lines
+                }
+              }
+            }
+          }
+
+          return {
+            response: fullResponse,
+            source: source,
+            context_used: contextUsed,
+            conversation_id: newConversationId || this.currentConversationId,
+            patent_ids: patentIds,
+          };
+        }
+
+        setLoading(isLoading) {
+          const loading = document.getElementById("loading");
+          const sendButton = document.getElementById("sendButton");
+          const input = document.getElementById("messageInput");
+
+          loading.style.display = isLoading ? "block" : "none";
+          sendButton.disabled = isLoading;
+          input.disabled = isLoading;
+
+          if (isLoading) {
+            sendButton.textContent = "...";
+          } else {
+            sendButton.textContent = "Send";
+          }
+        }
+
+        updatePatentStatus() {
+          if (!this.currentConversationId) {
+            document.getElementById("patentStatus").textContent = "Patents: 0";
+            return;
+          }
+
+          const conversation = this.conversations.get(this.currentConversationId);
+          if (!conversation) return;
+
+          // Count all patent IDs from all messages
+          let allPatentIds = new Set();
+          conversation.messages.forEach(message => {
+            if (message.patentIds) {
+              message.patentIds.forEach(id => allPatentIds.add(id));
+            }
+          });
+
+          const patentCount = allPatentIds.size;
+          document.getElementById("patentStatus").textContent = `Patents: ${patentCount}`;
+          
+          // Store current patent IDs for click handling
+          this.currentPatentIds = Array.from(allPatentIds);
+        }
+
+        showError(message) {
+          const messagesContainer = document.getElementById("messages");
+          const errorDiv = document.createElement("div");
+          errorDiv.className = "error";
+          errorDiv.textContent = message;
+          messagesContainer.appendChild(errorDiv);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+          // Remove error after 5 seconds
+          setTimeout(() => {
+            if (errorDiv.parentNode) {
+              errorDiv.parentNode.removeChild(errorDiv);
+            }
+          }, 5000);
+        }
+      }
+
+      // Initialize chat interface
+      const chat = new ChatInterface();
+
+      // Global functions for HTML onclick events
+      function startNewConversation() {
+        chat.startNewConversation();
+      }
+
+      function sendMessage() {
+        chat.sendMessage();
+      }
+
+      function sendTestMessage(message) {
+        chat.sendMessage(message);
+      }
+
+      function selectRole(role) {
+        chat.selectRole(role);
+      }
+
+      function handleKeyPress(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendMessage();
+        }
+      }
+
+      function handlePatentClick(event) {
+        event.preventDefault();
+        const patentId = event.target.getAttribute('data-patent-id');
+        const patentTitle = event.target.textContent;
+        
+        // You can customize this URL based on your frontend routing
+        const patentUrl = `#/patent/${patentId}`;
+        
+        // For now, show an alert with the patent info
+        alert(`Patent Clicked!\n\nTitle: ${patentTitle}\nID: ${patentId}\n\nURL would be: ${patentUrl}`);
+        
+        // In a real application, you would navigate to the patent page:
+        // window.location.href = patentUrl;
+        // or use your routing system:
+        // router.navigate(`/patent/${patentId}`);
+        
+        console.log(`Patent clicked: ${patentTitle} (${patentId})`);
+      }
+
+      // Auto-focus input when page loads
+      window.addEventListener("load", () => {
+        document.getElementById("messageInput").focus();
+      });
+
+      // Update context status based on activity
+      setInterval(() => {
+        const contextStatus = document.getElementById("contextStatus");
+        const hasActiveConversation =
+          chat.currentConversationId &&
+          chat.conversations.get(chat.currentConversationId).messages.length >
+            0;
+
+        contextStatus.textContent = hasActiveConversation
+          ? "Context: Active"
+          : "Context: Ready";
+        contextStatus.className = hasActiveConversation
+          ? "status-item status-context"
+          : "status-item status-connected";
+        
+        // Update patent status
+        chat.updatePatentStatus();
+      }, 1000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title><%= subject %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrapper {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+      font-family: Arial, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333333;
+      line-height: 1.6;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #0F172A;
+    }
+
+    .brand {
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #0F172A;
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .title {
+      margin: 16px 0 8px 0;
+      font-size: 24px;
+      color: #0F172A;
+      font-weight: 700;
+    }
+
+    .content {
+      font-size: 16px;
+      color: #333;
+      margin: 20px 0;
+      white-space: pre-wrap;
+    }
+
+    .attachments {
+      margin: 24px 0;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .attachments-title {
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .attachment-link {
+      display: block;
+      color: #0F172A;
+      text-decoration: none;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0e0e0;
+      word-break: break-all;
+    }
+
+    .attachment-link:last-child {
+      border-bottom: none;
+    }
+
+    .attachment-link:hover {
+      color: #475569;
+    }
+
+    .footer {
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    .muted {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .logo {
+      display: inline-block;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="header">
+        <div class="brand">
+          <img src="https://api.sciencebridgeglobal.com/uploads/sb-email-logo.svg" alt="ScienceBridge" />
+        </div>
+        <span class="badge">Admin Announcement</span>
+        <h1 class="title"><%= subject %></h1>
+      </div>
+
+      <p class="muted">Dear ScienceBridge User,</p>
+
+      <div class="content"><%= messageBody %></div>
+
+      <% if (attachments && attachments.length > 0) { %>
+      <div class="attachments">
+        <div class="attachments-title">📎 Attachments:</div>
+        <% attachments.forEach(function(attachment) { %>
+        <a href="<%= attachment %>" class="attachment-link" target="_blank">
+          <%= attachment.split('/').pop() %>
+        </a>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <div class="footer">
+        <p>© <%= new Date().getFullYear() %> ScienceBridge. All rights reserved.</p>
+        <p class="muted">This is an official announcement from ScienceBridge Administration.</p>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
+

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Welcome to ScienceBridge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Preheader (hidden preview text in inboxes) -->
+  <meta name="x-preheader"
+    content="Complete your profile to tailor your experience and get discovered by the right stakeholders." />
+  <style>
+    /* Email-safe base styles */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .wrapper {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+      font-family: Arial, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333333;
+      line-height: 1.6;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: .5px;
+    }
+
+    .title {
+      margin: 8px 0 0 0;
+      font-size: 22px;
+      color: #0F172A;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .list {
+      margin: 16px 0;
+      padding-left: 18px;
+    }
+
+    .list li {
+      margin: 8px 0;
+    }
+
+    .cta-wrap {
+      text-align: center;
+      margin: 28px 0 10px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #0F172A;
+      color: #ffffff !important;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .muted {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+
+    /* Optional logo img style if you decide to inline via CID later */
+    .logo {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .logo img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="header">
+        <!-- If you embed a CID logo, pass { logoCid: 'sb-logo' } and uncomment below -->
+        <!-- <span class="logo"><img src="cid:<%= typeof logoCid !== 'undefined' ? logoCid : '' %>" alt="ScienceBridge" /></span> -->
+        <div class="brand"><img src="https://api.sciencebridgeglobal.com/uploads/sb-email-logo.svg" /></div>
+        <h1 class="title">Welcome to ScienceBridge! The starting point for life sciences</h1>
+      </div>
+
+      <p class="lead">Hi <strong>
+          <%= name %>
+        </strong>,</p>
+
+      <p class="lead">
+        Welcome to ScienceBridge, the AI-native marketplace and network for life sciences.
+        The first step is to complete your profile — this helps tailor your experience and ensures
+        the right stakeholders can find and connect with you.
+      </p>
+
+      <p class="lead">Once set up, you can:</p>
+      <ul class="list">
+        <li><strong>Discover global IP:</strong> Explore thousands of innovations from universities, hospitals, and
+          research institutes worldwide.</li>
+        <li><strong>Use AI-powered search:</strong> Ask questions or filter by therapeutic area, modality, or stage.
+        </li>
+        <li><strong>Collaborate easily:</strong> Save searches, track technologies, and connect directly with TTOs,
+          investors, and researchers.</li>
+      </ul>
+
+      <p class="lead">We’re excited to help you discover, evaluate, and collaborate on the innovations shaping the
+        future of life sciences.</p>
+
+      <p class="lead">Best regards,<br />The ScienceBridge Team</p>
+
+      <div class="footer">
+        <p>© <%= new Date().getFullYear() %> ScienceBridge. All rights reserved.</p>
+        <p class="muted">This is an automated message; please do not reply.</p>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

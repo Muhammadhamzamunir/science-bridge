@@ -1,0 +1,70 @@
+name: Deploy AskBridge to AWS
+
+on:
+  push:
+    branches: [ main, staging ]
+    paths:
+      - "apps/askBridge/**"
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: latest
+      REPO_URI: 956152913673.dkr.ecr.${{ vars.AWS_REGION }}.amazonaws.com/${{ vars.ECR_REPO_ASKBRIDGE_APP }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free up disk space
+        run: |
+          echo "Available disk space before cleanup:"
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          sudo docker container prune -f
+          sudo docker volume prune -f
+          echo "Available disk space after cleanup:"
+          df -h
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Ensure ECR repository exists
+        run: |
+          aws ecr describe-repositories --repository-names "${{ vars.ECR_REPO_ASKBRIDGE_APP }}" >/dev/null 2>&1 || \
+          aws ecr create-repository --repository-name "${{ vars.ECR_REPO_ASKBRIDGE_APP }}" >/dev/null
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: apps/askBridge/Dockerfile
+          push: true
+          tags: ${{ env.REPO_URI }}:${{ env.IMAGE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Force ECS service redeploy
+        run: |
+          aws ecs update-service \
+            --cluster ${{ vars.CLUSTER_NAME }} \
+            --service ${{ vars.ASKBRIDGE_SERVICE_NAME }} \
+            --force-new-deployment \
+            --region ${{ vars.AWS_REGION }}

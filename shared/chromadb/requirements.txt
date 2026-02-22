@@ -1,0 +1,5 @@
+# ScienceBridge ChromaDB Shared Module Dependencies
+chromadb>=0.4.0
+python-dotenv>=1.0.0
+typing-extensions>=4.0.0
+langchain-text-splitters>=0.0.1

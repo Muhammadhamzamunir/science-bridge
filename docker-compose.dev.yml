@@ -1,0 +1,103 @@
+version: "3.8"
+
+services:
+  # AskBridge AI Service (Development)
+  askbridge-api:
+    build:
+      context: .
+      dockerfile: apps/askBridge/Dockerfile
+    image: sciencebridge/askbridge:dev
+    ports:
+      - "8001:8001"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      MONGODB_URI: ${MONGODB_URI}
+      MONGO_DB: ${MONGO_DB:-sciencebridge}
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      PORT: 8001
+      WORKERS: 1
+      PYTHONPATH: /app
+    depends_on:
+      - chromadb  # Simplified dependency without healthcheck
+    volumes:
+      # Mount source code for hot reload
+      - ./apps/askBridge:/app/apps/askBridge
+      - ./shared:/app/shared
+    networks:
+      - internal
+    command: uvicorn api.chat_endpoint:app --host 0.0.0.0 --port 8001 --reload
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+
+  # ChromaDB Vector Database
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadb_dev_data:/chroma/chroma
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    networks:
+      - internal
+    # Healthcheck disabled - curl not available in chromadb image
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   start_period: 20s
+    #   retries: 3
+
+  # Redis Cache & Message Broker
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    # ports:
+    #   - "6379:6379"  # Commented out to avoid conflict with local Redis
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # MongoDB (Optional - for local testing)
+  # Uncomment if you want to run MongoDB locally
+  # mongodb:
+  #   image: mongo:6
+  #   ports:
+  #     - "27017:27017"
+  #   environment:
+  #     MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-admin}
+  #     MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-password}
+  #     MONGO_INITDB_DATABASE: ${MONGO_DB:-sciencebridge}
+  #   volumes:
+  #     - mongodb_dev_data:/data/db
+  #   networks:
+  #     - internal
+  #   healthcheck:
+  #     test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+
+volumes:
+  chromadb_dev_data:
+    driver: local
+  redis_dev_data:
+    driver: local
+  # mongodb_dev_data:
+  #   driver: local
+
+networks:
+  internal:
+    driver: bridge

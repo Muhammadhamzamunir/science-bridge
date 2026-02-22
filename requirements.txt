@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+requests
+tenacity
+celery
+redis
+pymongo
+openai

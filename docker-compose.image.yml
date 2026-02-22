@@ -1,0 +1,20 @@
+version: "3.8"
+
+# Use this override in Portainer if build fails because Dockerfile
+# is not available in the stack context. This file removes builds
+# and pulls a prebuilt image instead.
+#
+# Usage locally:
+#   docker compose -f docker-compose.yml -f docker-compose.image.yml up -d
+#
+# In Portainer:
+#   - Use both files (multi-file stack) OR copy these service definitions
+#     to replace the ones in docker-compose.yml
+#   - Ensure the image exists in your registry.
+
+services:
+  diligencebridge-api:
+    image: sciencebridge/diligencebridge:latest # change to your registry/tag
+
+  diligencebridge-worker:
+    image: sciencebridge/diligencebridge:latest # change to your registry/tag

@@ -1,0 +1,25 @@
+{
+  "name": "@sciencebridge/chromadb-client",
+  "version": "1.0.0",
+  "description": "ScienceBridge ChromaDB Client for JavaScript/TypeScript",
+  "main": "client.js",
+  "types": "client.ts",
+  "scripts": {
+    "build": "tsc client.ts --outDir dist --target es2020 --module commonjs",
+    "dev": "tsc client.ts --outDir dist --target es2020 --module commonjs --watch"
+  },
+  "keywords": [
+    "chromadb",
+    "vector-database",
+    "sciencebridge",
+    "embeddings"
+  ],
+  "author": "ScienceBridge Team",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "chromadb": "^0.4.0"
+  }
+}

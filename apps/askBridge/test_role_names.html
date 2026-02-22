@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Names Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .role-test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .role-name { font-weight: bold; color: #333; }
+        .role-location { color: #666; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Role Names Test</h1>
+    <div id="testResults"></div>
+
+    <script>
+        // Copy the role functions from the main HTML
+        function getRoleName(role) {
+            const names = {
+                'researcher': 'Dr. Sarah Chen',
+                'investor': 'John Mitchell',
+                'entrepreneur': 'Alex Rodriguez',
+                'attorney': 'Jennifer Walsh',
+                'pharma_biotech_rnd_team': 'Dr. Michael Thompson',
+                'pharma_biotech_bd_team': 'Lisa Park',
+                'university': 'Prof. David Kim',
+                'admin': 'Robert Johnson'
+            };
+            return names[role] || 'Demo User';
+        }
+
+        function getRoleLocation(role) {
+            const locations = {
+                'researcher': 'Boston, MA',
+                'investor': 'New York, NY',
+                'entrepreneur': 'San Francisco, CA',
+                'attorney': 'Chicago, IL',
+                'pharma_biotech_rnd_team': 'Cambridge, MA',
+                'pharma_biotech_bd_team': 'San Diego, CA',
+                'university': 'Stanford, CA',
+                'admin': 'Austin, TX'
+            };
+            return locations[role] || 'San Francisco, CA';
+        }
+
+        // Test all roles
+        const roles = [
+            'researcher', 'investor', 'entrepreneur', 'attorney',
+            'pharma_biotech_rnd_team', 'pharma_biotech_bd_team', 'university', 'admin'
+        ];
+
+        const roleEmojis = {
+            'researcher': '🔬',
+            'investor': '💰',
+            'entrepreneur': '🚀',
+            'attorney': '⚖️',
+            'pharma_biotech_rnd_team': '🧪',
+            'pharma_biotech_bd_team': '🤝',
+            'university': '🎓',
+            'admin': '👨‍💼'
+        };
+
+        const roleLabels = {
+            'researcher': 'Researcher',
+            'investor': 'Investor',
+            'entrepreneur': 'Entrepreneur',
+            'attorney': 'Attorney',
+            'pharma_biotech_rnd_team': 'Pharma R&D',
+            'pharma_biotech_bd_team': 'Pharma BD',
+            'university': 'University',
+            'admin': 'Admin'
+        };
+
+        let html = '';
+        roles.forEach(role => {
+            const name = getRoleName(role);
+            const location = getRoleLocation(role);
+            const emoji = roleEmojis[role];
+            const label = roleLabels[role];
+            
+            html += `
+                <div class="role-test">
+                    <div class="role-name">${emoji} ${label}: ${name}</div>
+                    <div class="role-location">📍 ${location}</div>
+                </div>
+            `;
+        });
+
+        document.getElementById('testResults').innerHTML = html;
+    </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>
+        <%= senderFirstName %><% if (senderEmployer) { %> from <%= senderEmployer %><% } %> sent you a message
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            font-family: Arial, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 32px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+            color: #333333;
+            line-height: 1.6;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .brand {
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: .5px;
+        }
+
+        .title {
+            margin: 8px 0 0 0;
+            font-size: 20px;
+            color: #0F172A;
+        }
+
+        .lead {
+            font-size: 15px;
+            color: #333;
+        }
+
+        .list {
+            margin: 16px 0;
+            padding-left: 18px;
+        }
+
+        .list li {
+            margin: 8px 0;
+        }
+
+        .cta-wrap {
+            text-align: center;
+            margin: 28px 0 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #0F172A;
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+        <div class="card">
+            <div class="header">
+                <div class="brand"><img src="https://api.sciencebridgeglobal.com/uploads/sb-email-logo.svg" /></div>
+                <h1 class="title">
+                    <%= senderFirstName %><% if (senderEmployer) { %> from <%= senderEmployer %><% } %> sent you a message
+                </h1>
+            </div>
+
+            <p class="lead">Hi,</p>
+
+            <p class="lead">
+                <strong>
+                    <%= senderName %>
+                </strong> has sent you a message on ScienceBridge regarding
+                <strong>
+                    <%= technologyName %>
+                </strong>.
+            </p>
+
+            <p class="lead">To view and reply, you’ll need to create your free ScienceBridge account. Once you join, you
+                can:</p>
+            <ul class="list">
+                <li>Access the full details of <strong>
+                        <%= technologyName %>
+                    </strong> and other innovations</li>
+                <li>Respond directly to <%= senderName %> and continue the conversation</li>
+                <li>Build your profile so others in the life sciences community can reach you</li>
+            </ul>
+
+            <div class="cta-wrap">
+                <a target="_blank" href="<%= signupUrl %>" class="btn">Create your account to view message</a>
+            </div>
+
+            <p class="lead">
+                ScienceBridge is the AI-native marketplace for life sciences IP — connecting universities, researchers,
+                pharma, investors, and entrepreneurs to accelerate commercialization.
+            </p>
+
+            <p class="lead">We look forward to having you in the community.</p>
+
+            <p class="lead">Best regards,<br />The ScienceBridge Team</p>
+
+            <div class="footer">
+                <p>© <%= new Date().getFullYear() %> ScienceBridge. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
